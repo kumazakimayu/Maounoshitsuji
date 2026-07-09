@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>พ่อบ้านจอมมาร - Interactive Chat Game</title>
+  <meta name="description" content="ร่วมเดินทางกับปาร์ตี้ผู้กล้าและอดีตจอมมาร สัมผัสความฟินในแชทกลุ่มฉบับสาววายในดงผู้ชายรูปงาม!">
+  <link rel="stylesheet" href="index.css">
+  <!-- Import Google Fonts: Montserrat & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans+Thai:wght@100..900&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div id="app-container">
+    <!-- Background Magic Elements -->
+    <div class="magic-circle-bg"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- Main Layout -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-area">
+          <i class="fa-solid fa-crown gold-glow"></i>
+          <h1>พ่อบ้านจอมมาร</h1>
+          <span class="sub-title">Chat & Journey</span>
+        </div>
+      </div>
+      
+      <!-- Shipping Gauge -->
+      <div class="shipping-gauge-container">
+        <div class="gauge-label">
+          <span><i class="fa-solid fa-heart-circle-bolt heart-pulse"></i> พลังจิ้นวาย: <span id="gauge-percent">0%</span></span>
+          <span class="ship-name" id="current-ship-status">เรือหลวง: ยูคิฮิโระ x มาโอะ</span>
+        </div>
+        <div class="gauge-bar-outer">
+          <div class="gauge-bar-inner" id="gauge-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Mode Switcher -->
+        <div class="mode-selector">
+          <button id="btn-story-mode" class="mode-btn active" onclick="switchMode('story')">
+            <i class="fa-solid fa-book-open"></i> Story Mode
+          </button>
+          <button id="btn-ai-mode" class="mode-btn" onclick="switchMode('ai')">
+            <i class="fa-solid fa-microchip"></i> AI Chat Mode
+          </button>
+        </div>
+        
+        <!-- Action Buttons -->
+        <button class="icon-btn" onclick="openDiary()" title="บันทึกความฟิน"><i class="fa-solid fa-book-bookmark"></i></button>
+        <button class="icon-btn" onclick="openSettings()" title="ตั้งค่าระบบ"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <!-- Left Sidebar: Character Info & Stats -->
+      <aside class="sidebar-left">
+        <div class="sidebar-title">
+          <h3><i class="fa-solid fa-users"></i> สมาชิกปาร์ตี้</h3>
+        </div>
+        <div class="character-cards">
+          <!-- Yukihiro -->
+          <div class="char-card" id="card-yukihiro">
+            <div class="char-avatar-wrapper">
+              <img src="assets/yukihiro.jpg" alt="Yukihiro" class="char-img">
+              <span class="char-status online"></span>
+            </div>
+            <div class="char-info">
+              <h4 class="char-name">ยูคิฮิโระ (Yukihiro)</h4>
+              <p class="char-role">ผู้กล้ามาดกวน (แต่แสนซื่อ)</p>
+              <div class="stat-row">
+                <span>ความซื่อบื้อ:</span>
+                <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></span>
+              </div>
+            </div>
+          </div>
+          <!-- Mao -->
+          <div class="char-card" id="card-mao">
+            <div class="char-avatar-wrapper">
+              <img src="assets/mao.jpg" alt="Mao" class="char-img">
+              <span class="char-status online"></span>
+            </div>
+            <div class="char-info">
+              <h4 class="char-name">มาโอะ (Mao)</h4>
+              <p class="char-role">อดีตจอมมาร / พ่อบ้านสุดหวง</p>
+              <div class="stat-row">
+                <span>ความหวงกั๊ก:</span>
+                <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
+              </div>
+            </div>
+          </div>
+          <!-- Kiryu -->
+          <div class="char-card" id="card-kiryu">
+            <div class="char-avatar-wrapper">
+              <img src="assets/kiryu.jpg" alt="Kiryu" class="char-img">
+              <span class="char-status online"></span>
+            </div>
+            <div class="char-info">
+              <h4 class="char-name">คิริว (Kiryu)</h4>
+              <p class="char-role">จอมมารฝึกหัด (คนธรรมดาสุดเหนื่อย)</p>
+              <div class="stat-row">
+                <span>ความอยากกลับบ้าน:</span>
+                <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
+              </div>
+            </div>
+          </div>
+          <!-- Player -->
+          <div class="char-card" id="card-player">
+            <div class="char-avatar-wrapper">
+              <img src="assets/player.jpg" alt="Player" class="char-img">
+              <span class="char-status online"></span>
+            </div>
+            <div class="char-info">
+              <h4 class="char-name">คุณ (สาววายผู้สังเกตการณ์)</h4>
+              <p class="char-role">กามเทพชิปเปอร์สายจดบันทึก</p>
+              <div class="stat-row">
+                <span>พลังจิ้นมโน:</span>
+                <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Chat Box & Control Panel -->
+      <section class="chat-section">
+        <div class="chat-header">
+          <div class="chat-room-info">
+            <i class="fa-solid fa-comments text-gold"></i>
+            <span class="chat-room-name" id="chat-room-title">ปาร์ตี้ผู้กล้าและคนครัวส่วนตัว (4)</span>
+          </div>
+          <div class="chat-action-status" id="chat-status-text">กำลังเดินทางกลางป่า...</div>
+        </div>
+
+        <div class="chat-messages-container" id="chat-messages">
+          <!-- Chat messages dynamically rendered here -->
+        </div>
+
+        <!-- Search Grounding Notification -->
+        <div class="search-grounding-indicator" id="search-indicator" style="display: none;">
+          <div class="search-loader">
+            <div class="dot-spin"></div>
+          </div>
+          <span id="search-text">มาโอะกำลังค้นหาข้อมูลจากโลกมนุษย์...</span>
+        </div>
+
+        <!-- Control Panel for Interaction -->
+        <div class="control-panel">
+          <!-- Story Mode Controls (Multiple Choice) -->
+          <div id="story-controls" class="controls-wrapper">
+            <div class="story-chapter-banner" id="chapter-banner">บทนำ: เริ่มต้นการชง</div>
+            <div class="choice-container" id="choice-buttons-area">
+              <!-- Choice buttons dynamically rendered here -->
+            </div>
+          </div>
+
+          <!-- AI Mode Controls (Free Text Input) -->
+          <div id="ai-controls" class="controls-wrapper" style="display: none;">
+            <div class="ai-warning-banner" id="ai-status-banner">
+              <div class="setup-guide-card">
+                <h4><i class="fa-solid fa-circle-info text-gold"></i> วิธีเปิดใช้งานสมอง AI อัจฉริยะ (คุยรู้เรื่อง 100%)</h4>
+                <ol>
+                  <li>รับ API Key ฟรีได้จาก <a href="https://aistudio.google.com/" target="_blank" class="link-gold">Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square"></i></a> (ใช้บัญชี Google ทั่วไปได้เลย)</li>
+                  <li>คลิกปุ่ม <strong>ตั้งค่า (รูปเกียร์ ⚙️)</strong> ที่แถบสีดำมุมบนขวาของหน้านี้</li>
+                  <li>วาง API Key ที่ได้มาลงในช่องข้อความ แล้วกด <strong>บันทึก</strong></li>
+                </ol>
+                <p class="guide-note">เพียงเท่านี้ ปาร์ตี้ผู้กล้าก็จะคุยโต้ตอบรู้เรื่อง เข้าใจบริบท ทันมุก และคิดเลขได้อย่างชาญฉลาด!</p>
+              </div>
+            </div>
+            <div class="input-area" style="position: relative;">
+              <!-- Sticker Toggle Button -->
+              <button class="icon-btn" id="btn-stickers" onclick="toggleStickerPopup()" title="ส่งสติกเกอร์" style="border-radius: 12px; height: 46px; width: 46px; background-color: rgba(255,255,255,0.05); flex-shrink: 0;">
+                <i class="fa-regular fa-face-smile" style="font-size: 1.2rem;"></i>
+              </button>
+              
+              <!-- Sticker Popup Grid -->
+              <div class="sticker-popup-panel" id="sticker-popup" style="display: none;">
+                <div class="sticker-popup-header">เลือกสติกเกอร์ส่งในกลุ่ม</div>
+                <div class="sticker-grid">
+                  <div class="sticker-item sticker-yuki" onclick="sendSticker('yukihiro')">
+                    <span class="sticker-emoji">👦✨</span>
+                    <span class="sticker-txt">ลุยเลย!</span>
+                  </div>
+                  <div class="sticker-item sticker-mao" onclick="sendSticker('mao')">
+                    <span class="sticker-emoji">🤵🍵</span>
+                    <span class="sticker-txt">รับชาไหมครับ</span>
+                  </div>
+                  <div class="sticker-item sticker-kiryu" onclick="sendSticker('kiryu')">
+                    <span class="sticker-emoji">🙇‍♂️💨</span>
+                    <span class="sticker-txt">เหนื่อยใจ...</span>
+                  </div>
+                  <div class="sticker-item sticker-player" onclick="sendSticker('player')">
+                    <span class="sticker-emoji">😍💖</span>
+                    <span class="sticker-txt">ฟินไม่ไหว!</span>
+                  </div>
+                </div>
+              </div>
+
+              <input type="text" id="ai-input-message" placeholder="พิมพ์ข้อความคุยกับยูคิฮิโระ มาโอะ และคิริว..." onkeydown="handleEnterKey(event)">
+              <button class="send-btn" id="btn-send-message" onclick="sendCustomMessage()">
+                <i class="fa-solid fa-paper-plane"></i> ส่ง
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="modal-settings" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-gear text-gold"></i> ตั้งค่าระบบ AI Chat</h2>
+          <button class="close-btn" onclick="closeSettings()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="gemini-api-key">Gemini API Key</label>
+            <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="form-input">
+            <p class="help-text">รับ API Key ฟรีได้จาก Google AI Studio ปาร์ตี้ผู้กล้าจะสามารถตอบโต้ด้วย AI จริงๆ คุยได้ทุกมุก</p>
+          </div>
+          <div class="form-group">
+            <label for="gemini-model">รุ่นโมเดล (LLM Model)</label>
+            <select id="gemini-model" class="form-input">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (แนะนำ - รวดเร็วและแม่นยำ)</option>
+              <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+            </select>
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="enable-google-search" checked>
+            <label for="enable-google-search">เปิดใช้งาน Google Search Grounding (ทำให้คุยเรื่องทันสมัย ทันโลก ค้นหาข้อมูลมาตอบได้)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-save" onclick="saveSettings()">บันทึก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diary / Gallery Modal -->
+    <div class="modal-overlay" id="modal-diary" style="display: none;">
+      <div class="modal-content max-w-lg">
+        <div class="modal-header">
+          <h2><i class="fa-solid fa-book-bookmark text-gold"></i> สมุดบันทึกสาววาย (Fujoshi Log)</h2>
+          <button class="close-btn" onclick="closeDiary()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="diary-intro">โมเมนต์จิ้นของคู่ ยูคิฮิโระ x มาโอะ และความชอกช้ำของคิริวที่คุณปลดล็อกสำเร็จ:</p>
+          <div class="diary-list" id="unlocked-moments-list">
+            <!-- Unlocked items will render here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating hearts container -->
+    <div id="heart-container" class="heart-effect-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
